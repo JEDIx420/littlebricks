@@ -28,6 +28,12 @@ func run() -> void:
 	assert_true(app_root.current_view is WelcomeScreen, "Initial screen must be WelcomeScreen")
 	var welcome = app_root.current_view as WelcomeScreen
 	assert_true(welcome.btn_play != null and welcome.btn_play.visible, "Play button must be visible")
+	assert_eq(root.gui_get_focus_owner(), welcome.btn_play, "Welcome must have an initial keyboard focus")
+	var coffee_link := welcome.get_node_or_null("%CoffeeLink") as LinkButton
+	assert_true(
+		coffee_link != null and coffee_link.visible and coffee_link.focus_mode == Control.FOCUS_ALL,
+		"Coffee link must be visible and reachable by keyboard"
+	)
 	print("PASS: Startup loads WelcomeScreen cleanly.")
 	
 	# =========================================================================

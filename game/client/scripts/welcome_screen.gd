@@ -37,6 +37,10 @@ func _ready() -> void:
 	Studio.button(btn_continue, true, Studio.COBALT)
 	for button in [btn_my_builds, btn_settings, btn_mute]:
 		Studio.dark_button(button)
+	%CoffeeLink.add_theme_color_override("font_color", Studio.BRASS)
+	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+		%CoffeeLink.add_theme_color_override(state, Studio.IVORY)
+	%CoffeeLink.add_theme_stylebox_override("focus", Studio.focus_ring(6))
 	var body := $ContentScroll/Center/Body
 	var hero := body.get_node("Hero") as PanelContainer
 	hero.add_theme_stylebox_override("panel", Studio.frame())
@@ -59,6 +63,7 @@ func _ready() -> void:
 	_update_mute_display()
 	_check_for_latest_save()
 	_layout_welcome()
+	btn_play.grab_focus(true)
 
 func _layout_welcome() -> void:
 	var compact := size.x < 920.0 or size.y < 545.0
@@ -99,7 +104,7 @@ func _layout_welcome() -> void:
 	body.vertical = stacked
 	actions.vertical = not short_landscape
 	actions.add_theme_constant_override("separation", 6 if short_landscape else 8)
-	copy.move_child(actions, -1 if short_landscape else 3)
+	copy.move_child(actions, -2 if short_landscape else 3)
 	tag.visible = not short_landscape or not has_save
 	copy.get_node("ActionSpace").visible = not short_landscape
 	for button in [btn_play, btn_my_builds, btn_continue]:
