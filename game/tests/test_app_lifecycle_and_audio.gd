@@ -34,6 +34,12 @@ func run() -> void:
 		coffee_link != null and coffee_link.visible and coffee_link.focus_mode == Control.FOCUS_ALL,
 		"Coffee link must be visible and reachable by keyboard"
 	)
+	assert_true(coffee_link.uri.is_empty(), "Support must ask before opening a third-party site")
+	var privacy_link := welcome.get_node("%PrivacyLink") as LinkButton
+	assert_true(privacy_link.is_visible_in_tree() and privacy_link.uri.ends_with("/privacy/"), "Welcome offers the family notice")
+	coffee_link.pressed.emit()
+	assert_true(welcome.get_node("%ConfirmSupport").visible, "Support must display an adult handoff")
+	welcome.get_node("%ConfirmSupport").hide()
 	print("PASS: Startup loads WelcomeScreen cleanly.")
 	
 	# =========================================================================

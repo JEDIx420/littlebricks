@@ -194,7 +194,7 @@ func _connect_room(config: Dictionary) -> void:
 		return
 	_close_room_connection()
 	var endpoint := str(config.get("server_url", "")).strip_edges()
-	if not endpoint.begins_with("wss://") and not endpoint.begins_with("ws://"):
+	if not NetworkProtocol.valid_room_endpoint(endpoint):
 		current_view.show_online_error("Enter the room server address, starting with wss://.")
 		return
 	if OS.has_feature("web") and endpoint.begins_with("ws://") and not _is_local_web_preview():
@@ -257,7 +257,7 @@ func _room_connection_failed(message: String) -> void:
 func _on_room_joined(data: Dictionary) -> void:
 	var code := str(data.get("room_code", ""))
 	current_session_config["room_code"] = code
-	current_session_config["creation_name"] = "Private room " + code
+	current_session_config["creation_name"] = "Shared build " + Time.get_datetime_string_from_system().replace(":", "-")
 	_on_room_roster([{"name": current_session_config.get("player_name", "Builder"), "id": room_connection.player_id}], "")
 
 func _on_room_roster(players: Array, _current_turn: String) -> void:

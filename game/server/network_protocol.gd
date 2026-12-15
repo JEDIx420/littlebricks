@@ -24,12 +24,34 @@ const OP_PHASE_UPDATE: String = "phase_update"
 const OP_ROSTER_UPDATE: String = "roster_update"
 const OP_MODERATION_ACTION: String = "moderation_action"
 
+# A new alias for each room. Local player names never become online nicknames.
+static func fresh_alias() -> String:
+	return "Builder %d" % randi_range(1000, 9999)
+
+static func room_alias(value: String) -> String:
+	if value.length() == 12 and value.begins_with("Builder ") and value.right(4).is_valid_int() and str(int(value.right(4))) == value.right(4) and int(value.right(4)) >= 1000:
+		return value
+	return fresh_alias()
+
+static func valid_room_endpoint(address: String) -> bool:
+	var secure := address.begins_with("wss://")
+	var loopback := address.begins_with("ws://127.0.0.1:") or address.begins_with("ws://localhost:")
+	if not secure and not loopback:
+		return false
+	var authority := address.split("://", true, 1)[1].get_slice("/", 0)
+	if authority.is_empty() or (loopback and not authority.get_slice(":", 1).is_valid_int()):
+		return false
+	for marker in ["@", "#", "?", " ", "\\"]:
+		if address.contains(marker):
+			return false
+	return true
+
 static func make_join_request(room_code: String, player_name: String) -> Dictionary:
 	return {
 		"version": PROTOCOL_VERSION,
 		"op": OP_JOIN_ROOM,
 		"room_code": room_code.to_upper(),
-		"player_name": player_name
+		"player_name": room_alias(player_name)
 	}
 
 static func make_placement_submission(req_id: String, token: String, slot_idx: int, gx: int, gz: int, z: int, rot: int) -> Dictionary:

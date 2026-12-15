@@ -33,7 +33,6 @@ signal back_pressed()
 
 # Online controls
 @onready var container_online: VBoxContainer = %ContainerOnline
-@onready var line_online_name: LineEdit = %LineOnlineName
 @onready var line_online_code: LineEdit = %LineOnlineCode
 @onready var btn_create_room: Button = %BtnCreateRoom
 @onready var btn_join_room: Button = %BtnJoinRoom
@@ -61,7 +60,6 @@ func _ensure_nodes() -> void:
 	if not line_player_4: line_player_4 = find_child("LinePlayer4", true, false)
 	if not opt_pass_theme: opt_pass_theme = find_child("OptPassTheme", true, false)
 	if not opt_pass_timer: opt_pass_timer = find_child("OptPassTimer", true, false)
-	if not line_online_name: line_online_name = find_child("LineOnlineName", true, false)
 	if not line_online_code: line_online_code = find_child("LineOnlineCode", true, false)
 	if not btn_create_room: btn_create_room = find_child("BtnCreateRoom", true, false)
 	if not btn_join_room: btn_join_room = find_child("BtnJoinRoom", true, false)
@@ -84,6 +82,11 @@ func _ready() -> void:
 	for button in [btn_create_room, btn_join_room, %BtnOnlineReady]:
 		Studio.button(button, true, Studio.COBALT)
 	Studio.button(%BtnCopyCode)
+	Studio.style_label(%FamilyNote, 15, false, Studio.MUTED)
+	for state in ["font_color", "font_focus_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color"]:
+		%OnlinePermission.add_theme_color_override(state, Studio.INK)
+	%OnlinePermission.add_theme_font_size_override("font_size", 15)
+	%LineOnlineEndpoint.text_changed.connect(func(_address): %OnlinePermission.button_pressed = false)
 	Studio.style_label(%OnlineStatus, 15, false, Studio.MUTED)
 	Studio.style_label(%OnlineReadyCount, 16, false, Studio.MUTED)
 	%LobbyCode.add_theme_color_override("font_uneditable_color", Studio.INK)
@@ -97,7 +100,7 @@ func _ready() -> void:
 	for option in [opt_solo_theme, opt_solo_mode, opt_player_count, opt_pass_theme, opt_pass_timer]:
 		Studio.button(option)
 		option.alignment = HORIZONTAL_ALIGNMENT_LEFT
-	for field in [line_edit_solo_name, line_player_1, line_player_2, line_player_3, line_player_4, line_online_name, line_online_code, %LineOnlineEndpoint, %LobbyCode]:
+	for field in [line_edit_solo_name, line_player_1, line_player_2, line_player_3, line_player_4, line_online_code, %LineOnlineEndpoint, %LobbyCode]:
 		field.custom_minimum_size.y = 48.0
 	if not resized.is_connected(_layout_setup):
 		resized.connect(_layout_setup)
@@ -184,7 +187,7 @@ func _refresh_preview(_selection: int = -1) -> void:
 			mode_description.text = "Pass the device to the next builder after each turn."
 			%Stage.show_pack_palette(_selected_pack(opt_pass_theme))
 		"online":
-			mode_description.text = "Host a table for friends or enter the code they sent."
+			mode_description.text = "Build with people you know. Never share your real name."
 			%Stage.show_pack_palette("harbour")
 
 func _selected_pack(option: OptionButton) -> String:
@@ -216,6 +219,7 @@ func configure_for_mode(mode: String) -> void:
 			if label_mode_title: label_mode_title.text = "Private room."
 			if btn_start: btn_start.visible = false # Uses Create/Join buttons
 			_online_room_code = ""
+			%OnlinePermission.button_pressed = false
 			_online_ready = false
 			%OnlineLobby.hide()
 			%OnlineConnect.show()
@@ -295,7 +299,7 @@ func show_online_lobby(code: String, players: Array, ready_count: int, is_ready:
 	%OnlineConnect.hide()
 	%OnlineLobby.show()
 	%LobbyCode.text = code
-	%LabelModeDescription.text = "Share this code with friends. The table opens when everyone is ready."
+	%LabelModeDescription.text = "Share this code only with people you know. The table opens when everyone is ready."
 	%OnlineReadyCount.text = "%d of %d ready" % [ready_count, players.size()]
 	%BtnOnlineReady.text = "Cancel ready" if is_ready else "I'm ready"
 	_show_online_status("Waiting for another player." if players.size() < 2 else "")
@@ -359,6 +363,10 @@ func _on_join_room_pressed() -> void:
 func _request_online_room(is_host: bool) -> void:
 	if _online_pending or not _online_room_code.is_empty():
 		return
+	if not %OnlinePermission.button_pressed:
+		show_online_error("Ask a grown-up to check the server and agree before connecting.")
+		%OnlinePermission.grab_focus()
+		return
 	var code := "" if is_host else line_online_code.text.strip_edges().to_upper()
 	if not is_host and not _is_room_code_valid(code):
 		show_online_error("Enter the 6-character room code from your host.")
@@ -367,13 +375,11 @@ func _request_online_room(is_host: bool) -> void:
 	var endpoint := String(%LineOnlineEndpoint.text).strip_edges()
 	if endpoint.is_empty():
 		endpoint = _default_online_endpoint
-	if not endpoint.is_empty() and not (endpoint.begins_with("ws://") or endpoint.begins_with("wss://")):
-		show_online_error("The server address must start with ws:// or wss://.")
+	if not NetworkProtocol.valid_room_endpoint(endpoint):
+		show_online_error("Use a trusted wss:// server address without login details or a query.")
 		%LineOnlineEndpoint.grab_focus()
 		return
-	var player_name := line_online_name.text.strip_edges()
-	if player_name.is_empty():
-		player_name = "Explorer"
+	var player_name := NetworkProtocol.fresh_alias()
 	show_online_pending()
 	start_session_requested.emit({
 		"mode": "online",

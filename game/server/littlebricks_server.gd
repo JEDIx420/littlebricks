@@ -105,7 +105,7 @@ func _get_or_create_room(room_code: String) -> RoomAuthority:
 	if not rooms.has(code):
 		var session = SessionManager.new(catalog, rules)
 		rooms[code] = RoomAuthority.new(code, session)
-		print("[Server] Created new room authority: %s" % code)
+		print("[Server] Created new room authority.")
 	return rooms[code]
 
 func _process_client_packet(client_idx: int, raw_json: String) -> void:
@@ -140,9 +140,7 @@ func _handle_join(client: Dictionary, msg: Dictionary, create: bool = false) -> 
 		_send_to_client(client, NetworkProtocol.make_command_rejected("", "JOIN_FAILED", "Already in a room"))
 		return
 	var room_code := str(msg.get("room_code", "")).to_upper().strip_edges()
-	var player_name := str(msg.get("player_name", "")).strip_edges().left(24)
-	if player_name.is_empty():
-		player_name = "Builder"
+	var player_name := NetworkProtocol.room_alias(str(msg.get("player_name", "")))
 
 	if create:
 		room_code = _new_room_code()
@@ -155,6 +153,8 @@ func _handle_join(client: Dictionary, msg: Dictionary, create: bool = false) -> 
 	if room.private_lobby and room.session.phase != SessionManager.SessionPhase.LOBBY:
 		_send_to_client(client, NetworkProtocol.make_command_rejected("", "JOIN_FAILED", "This room has already started building."))
 		return
+	while room.player_tokens.values().any(func(player): return player["name"] == player_name):
+		player_name = NetworkProtocol.fresh_alias()
 	var res = room.handle_join(player_name)
 	
 	if not res.get("success", false):
@@ -310,14 +310,14 @@ func _handle_reconnect(client: Dictionary, msg: Dictionary) -> void:
 		"event_tail": res["event_tail"]
 	}
 	_send_to_client(client, ack)
-	print("[Server] Player %s reconnected to room %s with tail length %d" % [res["player_id"], room_code, res["event_tail"].size()])
+	print("[Server] Player reconnected.")
 
 func _handle_report_user(client: Dictionary, msg: Dictionary) -> void:
 	var room_code = client.get("room_code", "").to_upper()
 	if not rooms.has(room_code):
 		return
 	var room = rooms[room_code]
-	var res = room.handle_report_user(msg.get("reporter_token", client.get("token", "")), msg.get("reported_id", ""), msg.get("reason", "Inappropriate content"))
+	var res = room.handle_report_user(client.get("token", ""), msg.get("reported_id", ""), "Inappropriate content")
 	_send_to_client(client, {
 		"version": NetworkProtocol.PROTOCOL_VERSION,
 		"op": NetworkProtocol.OP_MODERATION_ACTION,
@@ -332,7 +332,7 @@ func _handle_client_disconnected(client: Dictionary) -> void:
 	var room = rooms[room_code]
 	if room.player_tokens.has(token):
 		room.player_tokens[token]["is_online"] = false
-		print("[Server] Client disconnected: %s in room %s" % [client.get("player_id", "anon"), room_code])
+		print("[Server] Client disconnected.")
 		
 		if room.private_lobby and room.session.phase == SessionManager.SessionPhase.LOBBY:
 			room.player_tokens.erase(token)

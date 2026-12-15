@@ -55,13 +55,13 @@ func connect_to_server(url: String = "") -> Error:
 	ws = WebSocketPeer.new()
 	var err = ws.connect_to_url(server_url)
 	if err != OK:
-		print("[NetworkClient] FAILED to connect to %s (Error: %d)" % [server_url, err])
+		print("[NetworkClient] Connection failed (Error: %d)" % err)
 		state = State.DISCONNECTED
 		connection_failed.emit(err)
 		return err
 		
 	state = State.CONNECTING
-	print("[NetworkClient] Connecting to %s..." % server_url)
+	print("[NetworkClient] Connecting to the room server...")
 	return OK
 
 func disconnect_from_server() -> void:

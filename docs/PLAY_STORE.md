@@ -2,7 +2,7 @@
 
 > **Draft store material — not verified policy/compliance evidence.** Current release acceptance is open in [STATUS](STATUS.md). Before using this listing, LB-067 must reconcile the actual intended audience, implemented online data/storage behavior, native artifacts and then-current platform requirements. Claims below such as strictly local data or policy compliance cannot be accepted from this template alone.
 
-This document provides official metadata, safety declarations, content ratings, and user-generated content (UGC) compliance procedures for releasing LittleBricks on the Google Play Store.
+These are working notes for a future store review. No rating, filing or certification is implied.
 
 ---
 
@@ -27,7 +27,7 @@ FEATURES:
 • EXPLORE YOUR CREATIONS: When your masterpiece is finished, shrink down to miniature toy scale! Walk through doors, peek through windows, and explore your build in 1st or 3rd person POV.
 • CONSTRUCTION FILMS: Relive your building journey! Watch animated stop-motion replays that skip human pauses, bounce bricks into place, and finish with a cinematic 360° reveal. Export and share your builds with friends.
 • LOCAL & ONLINE MODES: Play offline in Solo Creative mode, pass the device around in Pass-and-Play mode, or host private 2–4 player online rooms with simple room codes.
-• ACCESSIBLE & FAMILY-FRIENDLY: Full support for high-contrast visual cues, reduced-motion options, and relaxed timer-free play. No ads, no tracking, and no paywalls.
+• ACCESSIBLE & FAMILY-FRIENDLY: Full support for high-contrast visual cues, reduced-motion options, and relaxed timer-free play. Local modes work without an online room.
 ```
 
 ---
@@ -45,21 +45,21 @@ FEATURES:
 
 ## 3. Google Play Data Safety Declaration
 
-LittleBricks is designed with privacy-by-design principles:
+Review the final native build, SDK inventory, online host and actual distribution settings before submitting anything.
 
-| Question | LittleBricks Declaration | Rationale |
-| --- | --- | --- |
-| **Does your app collect or share user data?** | **No data collected** | The app collects zero personal data, device identifiers, or analytics. |
-| **Is data encrypted in transit?** | **Yes** | Online multiplayer uses secure WebSockets (WSS/TLS). |
-| **Can users request data deletion?** | **Yes / Not applicable** | No user accounts or persistent profiles exist; game saves are stored strictly locally on the user's device (`user://saves/`). |
-| **Does the app contain advertising or tracking SDKs?** | **No** | Zero ad networks, tracking SDKs, or third-party analytics libraries. |
-| **Is this app intended for children?** | **Yes (Families Policy Compliant)** | Designed for all ages with no behavioral tracking or data collection. |
+| Area | Current behavior and release checks |
+| --- | --- |
+| Device | Settings, local nicknames, builds and optional films can remain on the device. Users may copy or share films. Confirm deletion steps on each target. |
+| Online rooms | A chosen server receives IP and connection information, generated aliases, room and session identifiers, gameplay and possibly moderation information. Other players can save the build. The reference private room is cleared once all players disconnect. Review every host’s retention and deletion process separately. |
+| Transport | Public online clients require WSS. Plain WebSockets are for loopback development only. Validate the actual endpoint and native release configuration. |
+| Families | No public room directory. An adult prompt is guidance and does not verify parental authority. Review age suitability, online safeguards, the external donation link and any required parental authorization before distribution. |
+| External services | Check the final native app’s SDKs, hosting, email and voluntary links. The web build’s [family notice](../game/web/privacy/index.html) covers browser saves and Cloudflare Pages. |
 
 ---
 
 ## 4. Content Rating & Audience (IARC Questionnaire)
 
-- **IARC Rating**: Everyone / PEGI 3 / USK 0
+- **IARC rating** remains unverified.
 - **Violence**: None (no combat, no blood, no depictions of violence).
 - **Fear / Horror**: None.
 - **Sexuality / Nudity**: None.
@@ -72,17 +72,7 @@ LittleBricks is designed with privacy-by-design principles:
 
 ## 5. User-Generated Content (UGC) Policy & Moderation Flow
 
-Google Play Families and UGC policies require robust protection against offensive content:
-
-1. **Private Rooms Only**:
-   - There is no public room browser or unmoderated public lobby.
-   - Rooms are joined exclusively via random, unguessable 6-character room codes (`NetworkProtocol.generate_room_code()`).
-2. **In-Session Reporting & Blocking**:
-   - Any player can flag an abusive room member via the in-game player list.
-   - Calling `RoomAuthority.report_user(reporting_token, target_token, reason)` immediately logs the incident and evicts/blocks the offending token from reconnecting.
-3. **No Unmoderated Text Chat**:
-   - Multiplayer communication is non-textual and turn-based (placing bricks on a shared lattice).
-   - Character name strings are sanitized against length and basic format rules.
+The game uses invite codes and generated server-visible builder names. Anyone with a valid code can try to join the waiting room. Players can create and export builds. Check the final app for content safety and user-facing reporting controls. The reference server contains room-level report and blocking logic. Its presence alone does not prove end-to-end reporting, moderation or appeals.
 
 ---
 

@@ -54,11 +54,15 @@ cat << 'EOF' > "${BUILDS_DIR}/_headers"
   Access-Control-Allow-Origin: *
 EOF
 
+mkdir -p "${BUILDS_DIR}/privacy"
+cp "${GAME_DIR}/web/privacy/index.html" "${BUILDS_DIR}/privacy/index.html"
+
 # 4. Verify output artifacts
 echo ""
 echo "[Verification] Checking exported web artifacts..."
 REQUIRED_FILES=(
     "index.html"
+    "privacy/index.html"
     "index.js"
     "index.pck"
     "index.wasm"
@@ -83,7 +87,7 @@ DIST_ZIP="${BUILDS_DIR}/littlebricks-web-dist.zip"
 rm -f "${DIST_ZIP}"
 (
     cd "${BUILDS_DIR}"
-    zip -q -r "${DIST_ZIP}" index.*
+    zip -q -r "${DIST_ZIP}" index.* privacy
 )
 echo "SUCCESS: Created distribution package: ${DIST_ZIP} ($(du -h "${DIST_ZIP}" | cut -f1))"
 

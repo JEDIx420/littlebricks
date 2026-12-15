@@ -50,6 +50,7 @@
 		progress:indeterminate::-moz-progress-bar { background: transparent; }
 		#loading-error { margin: 12px auto 0; max-width: 44ch; color: #4d352c; font-size: .88rem; line-height: 1.35; }
 		#retry { margin-top: 12px; padding: 10px 20px; min-height: 44px; border: 0; border-radius: 9px; font: inherit; font-weight: 700; color: #fff7e7; background: #244e40; cursor: pointer; }
+		.privacy { display: inline-block; padding: 12px 0; font-size: .92rem; color: #244e40; }
 		#retry:focus-visible { outline: 3px solid #a4402d; outline-offset: 2px; }
 		@media (max-height: 440px) and (orientation: landscape) {
 			.sheet { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 3fr); align-items: center; gap: 12px 20px; }
@@ -76,6 +77,7 @@
 				<progress id="loading-progress" max="100" aria-label="Loading LittleBricks"></progress>
 				<p id="loading-error" hidden></p>
 				<button id="retry" type="button" hidden>Try again</button>
+				<a class="privacy" href="./privacy/" target="_blank" rel="noopener noreferrer">Privacy for families ↗</a>
 				<noscript>Enable JavaScript to open LittleBricks.</noscript>
 			</div>
 		</div>

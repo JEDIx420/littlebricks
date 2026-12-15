@@ -57,5 +57,4 @@ textures/vram_compression/import_s3tc_bptc=true
 
 [littlebricks]
 
-online/server_url="wss://nightlife-winston-agricultural-feet.trycloudflare.com"
-
+online/server_url=""

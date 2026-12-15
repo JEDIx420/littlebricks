@@ -34,6 +34,7 @@ mkdir -p "${STAGING_DIR}"
 
 # Copy all assets except large index.wasm and zip
 cp "${BUILDS_DIR}"/index.* "${STAGING_DIR}/"
+cp -R "${BUILDS_DIR}"/privacy "${STAGING_DIR}/"
 cp "${BUILDS_DIR}"/_headers "${STAGING_DIR}/"
 rm -f "${STAGING_DIR}/index.wasm"
 rm -f "${STAGING_DIR}"/*.zip

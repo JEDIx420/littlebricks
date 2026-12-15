@@ -140,16 +140,35 @@ layout_mode = 2
 text_overrun_behavior = 3
 horizontal_alignment = 1
 
-[node name="CoffeeLink" type="LinkButton" parent="ContentScroll/Center/Body/Copy"]
+[node name="FamilyLinks" type="HFlowContainer" parent="ContentScroll/Center/Body/Copy"]
+layout_mode = 2
+theme_override_constants/h_separation = 20
+
+[node name="PrivacyLink" type="LinkButton" parent="ContentScroll/Center/Body/Copy/FamilyLinks"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 48)
+layout_mode = 2
+focus_mode = 2
+theme_override_font_sizes/font_size = 15
+text = "Family privacy ↗"
+uri = "https://littlebricks.pages.dev/privacy/"
+
+[node name="CoffeeLink" type="LinkButton" parent="ContentScroll/Center/Body/Copy/FamilyLinks"]
 unique_name_in_owner = true
 custom_minimum_size = Vector2(0, 48)
 layout_mode = 2
 size_flags_horizontal = 0
 focus_mode = 2
-tooltip_text = "Opens Buy Me a Coffee in your browser"
+tooltip_text = "Ask a grown-up before leaving the game"
 theme_override_font_sizes/font_size = 15
-text = "Buy me a coffee ↗"
-uri = "https://buymeacoffee.com/jayanand"
+text = "Support (adults)"
+
+[node name="ConfirmSupport" type="ConfirmationDialog" parent="."]
+unique_name_in_owner = true
+title = "For grown-ups"
+dialog_text = "Open Buy Me a Coffee?\nThis is a separate website with\nits own privacy policy."
+ok_button_text = "Open site"
+cancel_button_text = "Stay here"
 
 [node name="Hero" type="PanelContainer" parent="ContentScroll/Center/Body"]
 layout_mode = 2

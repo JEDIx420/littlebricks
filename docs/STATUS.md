@@ -1,6 +1,16 @@
 # LittleBricks status and continuation ledger
 
-Last updated: **2026-11-14**
+Last updated: **2026-12-15**
+
+## Family privacy update
+
+Privacy-only work on main from 5b0192c, owned by the privacy implementation agent. Boundaries are the web notice and packaging, Welcome and room setup, the room protocol, sensitive logging, local save labels and store draft. No room art or new play modes. Checks cover the offline path, the family prompt, a local multi-client room and web export.
+
+Tools observed for this pass include Godot 4.7.2, the matching single-threaded web release template and ADB 37.0.1. Blender was absent from PATH. Scoped to local builds and checks with the repository build and verify instructions. No store or physical-device testing.
+
+- The game now uses fresh builder numbers online, omits the temporary default tunnel and asks a grown-up to choose the room server before connecting. The prompt does not verify an adult’s identity. The family page covers local saves, downloads, hosting, rooms and support. The external donation link now needs confirmation.
+- Godot headless tests `test_app_lifecycle_and_audio`, `test_private_room_invites`, `test_online_rooms_and_durability` and `test_multiplayer_authority` each exited 0. The integration tests used multiple local WebSocket clients. Some suites still report resources in use on process exit. Same-agent review, no independent visual inspection.
+- Release handoff uses `tools/build_web.sh` and `tools/deploy_cloudflare_pages.sh --stage-only`. Publish only the staged output and check the production family link. A hosted room service and any native/store release are outside this change.
 
 ## Workshop building tools and room polish
 

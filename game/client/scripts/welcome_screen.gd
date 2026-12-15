@@ -37,10 +37,13 @@ func _ready() -> void:
 	Studio.button(btn_continue, true, Studio.COBALT)
 	for button in [btn_my_builds, btn_settings, btn_mute]:
 		Studio.dark_button(button)
-	%CoffeeLink.add_theme_color_override("font_color", Studio.BRASS)
-	for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
-		%CoffeeLink.add_theme_color_override(state, Studio.IVORY)
-	%CoffeeLink.add_theme_stylebox_override("focus", Studio.focus_ring(6))
+	for link in [%PrivacyLink, %CoffeeLink]:
+		link.add_theme_color_override("font_color", Studio.BRASS)
+		for state in ["font_hover_color", "font_focus_color", "font_pressed_color", "font_hover_pressed_color"]:
+			link.add_theme_color_override(state, Studio.IVORY)
+		link.add_theme_stylebox_override("focus", Studio.focus_ring(6))
+	%CoffeeLink.pressed.connect(func(): %ConfirmSupport.popup_centered())
+	%ConfirmSupport.confirmed.connect(func(): OS.shell_open("https://buymeacoffee.com/jayanand"))
 	var body := $ContentScroll/Center/Body
 	var hero := body.get_node("Hero") as PanelContainer
 	hero.add_theme_stylebox_override("panel", Studio.frame())

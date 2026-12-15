@@ -169,7 +169,7 @@ func handle_reconnect(token: String, last_received_seq: int) -> Dictionary:
 ## Moderation: report and block user for user-generated content safety
 func handle_report_user(reporter_token: String, reported_id: String, reason: String) -> Dictionary:
 	reported_users.append({
-		"reporter": reporter_token,
+		"reporter": player_tokens.get(reporter_token, {}).get("player_id", ""),
 		"reported_player_id": reported_id,
 		"reason": reason,
 		"timestamp": Time.get_unix_time_from_system()
